@@ -1,120 +1,224 @@
-# FindIt — Smart Lost & Found Management System
+# \# FindIt — Smart Lost \& Found Management System
 
-Aplikasi web **lost & found** untuk lingkungan kampus. FindIt membantu mahasiswa melaporkan barang hilang/temuan, menemukan laporan melalui pencarian, mengajukan klaim dengan bukti foto, dan berkoordinasi melalui percakapan yang dapat dipantau admin.
+# 
 
-## Fitur aplikasi
-- Registrasi, login, logout, dan pembagian peran mahasiswa/admin.
-- Membuat, melihat, mengubah, dan mengarsipkan laporan barang hilang maupun temuan.
-- Pencarian berdasarkan kata kunci, jenis laporan, dan kategori.
-- Pencarian kemiripan foto menggunakan *perceptual hash* (pHash). Ini pencocokan visual dasar, bukan AI yang memahami isi foto.
-- Pengajuan klaim barang temuan dengan deskripsi dan 1–5 foto bukti.
-- Status klaim: menunggu, perlu bukti tambahan, disetujui, atau ditolak.
-- Percakapan antara pemohon dan pelapor; admin dapat ikut memantau percakapan.
-- Notifikasi, dashboard mahasiswa, dan panel administrasi.
-- SQLite untuk penyimpanan data dan folder `uploads/` untuk foto.
+# \*\*FindIt\*\* adalah aplikasi berbasis web yang dirancang untuk membantu mahasiswa dalam melaporkan, mencari, dan menemukan kembali barang yang hilang di lingkungan kampus. Melalui satu platform, mahasiswa dapat membuat laporan kehilangan maupun penemuan, mencari informasi barang, mengajukan klaim kepemilikan, serta berkomunikasi dengan pengguna lain.
 
-## Teknologi
-- Python + Flask
-- SQLite
-- HTML, CSS, Jinja2
-- Pillow + ImageHash untuk pemrosesan dan pembandingan foto
+# 
 
-## Menjalankan di Windows
-1. Install Python 3.10 atau lebih baru.
-2. Extract ZIP ini.
-3. Klik dua kali `JALANKAN_DI_WINDOWS.bat`, atau jalankan perintah berikut dari folder proyek:
+# FindIt hadir sebagai solusi untuk membuat proses pencarian dan pengembalian barang di lingkungan kampus menjadi lebih mudah, terorganisir, dan efisien.
 
-```powershell
-py -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python app.py
-```
+# 
 
-4. Buka `http://127.0.0.1:5000` di browser.
-5. Hentikan server dengan `Ctrl + C` di terminal.
+# \## Fitur Utama
 
-Aplikasi membuat `findit.db` otomatis pada saat pertama kali dijalankan. Simpan file database dan folder `uploads/` jika ingin memindahkan data ke komputer lain.
+# 
 
-## Akun admin demo
-- Email: `admin@findit.local`
-- Password: `AdminFindIt!2026`
+# \- \*\*Registrasi dan Login\*\* — Pengguna dapat membuat akun dan masuk ke sistem sesuai perannya sebagai mahasiswa atau admin.
 
-Akun tersebut dibuat otomatis hanya ketika database baru dibuat. Jika memakai database lama, gunakan kredensial admin yang sudah tersimpan di database tersebut. Ganti password demo dan atur `FINDIT_SECRET` sebelum aplikasi dipublikasikan ke server umum.
+# \- \*\*Laporan Barang Hilang dan Temuan\*\* — Mahasiswa dapat membuat, melihat, mengubah, dan mengarsipkan laporan barang.
 
-## Penerapan konsep OOP
-Implementasi konsep OOP utama berada di `oop_models.py` dan dipakai oleh `app.py`.
+# \- \*\*Pencarian Barang\*\* — Memudahkan pengguna menemukan laporan berdasarkan kata kunci, jenis laporan, dan kategori barang.
 
-- **Encapsulation:** atribut identitas dan detail pada kelas `Barang` dan `Pengguna` disimpan sebagai atribut privat (`__...`) dan diakses melalui property/getter serta setter yang tervalidasi.
-- **Inheritance:** `BarangHilang` dan `BarangTemuan` mewarisi `Barang`; `Mahasiswa` dan `Admin` mewarisi `Pengguna`.
-- **Polymorphism:** `tampilkan_jenis()` dioverride oleh `BarangHilang` dan `BarangTemuan`. `hak_akses()` dioverride oleh `Mahasiswa` dan `Admin`. Factory `buat_model_barang()` dan `buat_model_pengguna()` memilih objek turunan sesuai data.
-- **Class pendukung:** `KlaimKepemilikan` merepresentasikan pengajuan klaim, sedangkan `Pesan` merepresentasikan pesan percakapan dan validasi isi.
+# \- \*\*Pencarian Kemiripan Foto\*\* — Membantu menemukan laporan dengan foto yang memiliki kemiripan visual menggunakan teknologi perceptual hash (pHash).
 
-### Diagram kelas (ringkas)
-```mermaid
-classDiagram
-    class Barang {
-      -int barang_id
-      -str nama
-      -str kategori
-      -str warna
-      -str lokasi
-      -str tanggal
-      -str deskripsi
-      -str foto
-      +tampilkan_jenis() str
-      +to_dict() dict
-    }
-    class BarangHilang {
-      +tampilkan_jenis() str
-    }
-    class BarangTemuan {
-      +tampilkan_jenis() str
-    }
-    class Pengguna {
-      -int user_id
-      -str nama
-      -str email
-      +hak_akses() str
-    }
-    class Mahasiswa {
-      +hak_akses() str
-    }
-    class Admin {
-      +hak_akses() str
-      +dapat_memverifikasi_klaim() bool
-    }
-    class KlaimKepemilikan {
-      +int klaim_id
-      +int barang_id
-      +int pemohon_id
-      +str status
-      +dapat_diputuskan() bool
-    }
-    class Pesan {
-      +int pengirim_id
-      +int penerima_id
-      +str isi
-      +valid() bool
-    }
-    Barang <|-- BarangHilang
-    Barang <|-- BarangTemuan
-    Pengguna <|-- Mahasiswa
-    Pengguna <|-- Admin
-    Barang "1" <-- "0..*" KlaimKepemilikan
-    Pengguna "1" <-- "0..*" KlaimKepemilikan : pemohon
-    Pengguna "1" <-- "0..*" Pesan : pengirim/penerima
-```
+# \- \*\*Klaim Kepemilikan\*\* — Pengguna dapat mengajukan klaim barang dengan memberikan deskripsi dan foto bukti pendukung.
 
-## Struktur penting
-- `app.py` — routing Flask, autentikasi, akses database, dan alur fitur.
-- `oop_models.py` — kelas domain OOP.
-- `templates/` — halaman antarmuka.
-- `static/style.css` — desain responsif.
-- `schema.sql` — referensi struktur database.
-- `uploads/` — foto laporan dan bukti klaim (dibuat otomatis).
+# \- \*\*Verifikasi Klaim\*\* — Admin dapat memantau dan mengelola proses klaim berdasarkan status pengajuan.
 
-## Catatan penggunaan
-- Untuk menguji dua akun sekaligus di satu komputer, buka satu akun di browser biasa dan akun lain di jendela Incognito/Private, keduanya menuju alamat lokal yang sama.
-- Admin dapat dibuka melalui browser lain menggunakan akun admin.
-- Versi ini ditujukan untuk demo akademik lokal. Sebelum deployment publik, gunakan secret key kuat, aktifkan perlindungan CSRF, HTTPS, dan konfigurasi server produksi.
+# \- \*\*Pesan dan Komunikasi\*\* — Pengguna dapat berkomunikasi untuk mengonfirmasi ciri-ciri barang dan mengatur proses pengambilan.
+
+# \- \*\*Notifikasi\*\* — Memberikan informasi mengenai aktivitas dan perkembangan proses laporan maupun klaim.
+
+# \- \*\*Dashboard Mahasiswa\*\* — Menampilkan informasi dan aktivitas yang berkaitan dengan laporan pengguna.
+
+# \- \*\*Panel Administrator\*\* — Membantu admin mengelola laporan, memantau klaim, dan mengawasi aktivitas pengguna.
+
+# 
+
+# \## Manfaat Aplikasi
+
+# 
+
+# 1\. \*\*Mempermudah pencarian barang\*\*  
+
+# &#x20;  Mahasiswa dapat mencari informasi barang hilang atau ditemukan tanpa harus menyebarkan informasi secara manual ke berbagai tempat.
+
+# 
+
+# 2\. \*\*Mempercepat proses penemuan barang\*\*  
+
+# &#x20;  Fitur pencarian dan kemiripan foto membantu pengguna menemukan laporan yang sesuai dengan barang yang dicari.
+
+# 
+
+# 3\. \*\*Meningkatkan keamanan proses klaim\*\*  
+
+# &#x20;  Adanya deskripsi dan foto bukti membantu proses pemeriksaan kepemilikan barang.
+
+# 
+
+# 4\. \*\*Memudahkan komunikasi\*\*  
+
+# &#x20;  Fitur pesan memungkinkan pelapor dan pemohon klaim berkoordinasi langsung melalui aplikasi.
+
+# 
+
+# 5\. \*\*Membuat pengelolaan lebih terorganisir\*\*  
+
+# &#x20;  Admin dapat memantau laporan dan proses klaim melalui satu sistem terpusat.
+
+# 
+
+# \## Alur Penggunaan
+
+# 
+
+# 1\. \*\*Login\*\* — Mahasiswa masuk menggunakan akun yang telah terdaftar.
+
+# 2\. \*\*Buat Laporan\*\* — Pengguna melaporkan barang yang hilang atau barang yang ditemukan.
+
+# 3\. \*\*Cari Barang\*\* — Pengguna menelusuri laporan melalui pencarian biasa maupun pencarian kemiripan foto.
+
+# 4\. \*\*Ajukan Klaim\*\* — Jika menemukan barang yang sesuai, pengguna dapat mengajukan klaim dengan bukti pendukung.
+
+# 5\. \*\*Verifikasi\*\* — Admin memantau dan memproses pengajuan klaim.
+
+# 6\. \*\*Komunikasi dan Pengambilan\*\* — Pengguna berkoordinasi melalui fitur pesan untuk proses pengembalian barang.
+
+# 
+
+# \## Teknologi yang Digunakan
+
+# 
+
+# \- \*\*Python\*\* — Bahasa pemrograman utama.
+
+# \- \*\*Flask\*\* — Framework untuk membangun aplikasi web.
+
+# \- \*\*SQLite\*\* — Sistem pengelolaan basis data.
+
+# \- \*\*HTML dan CSS\*\* — Teknologi untuk membangun tampilan aplikasi.
+
+# \- \*\*Jinja2\*\* — Template engine untuk menampilkan data secara dinamis.
+
+# \- \*\*Pillow dan ImageHash\*\* — Pengolahan gambar dan pencarian kemiripan foto.
+
+# 
+
+# \## Cara Menjalankan Aplikasi
+
+# 
+
+# 1\. Pastikan Python versi 3.10 atau lebih baru sudah terinstal.
+
+# 2\. Clone repository:
+
+# 
+
+# &#x20;  ```bash
+
+# &#x20;  git clone https://github.com/FaridAhmadS/FindIt-PBO.git
+
+# &#x20;  ```
+
+# 
+
+# 3\. Masuk ke folder project:
+
+# 
+
+# &#x20;  ```bash
+
+# &#x20;  cd FindIt-PBO
+
+# &#x20;  ```
+
+# 
+
+# 4\. Buat virtual environment:
+
+# 
+
+# &#x20;  ```bash
+
+# &#x20;  py -m venv .venv
+
+# &#x20;  ```
+
+# 
+
+# 5\. Aktifkan virtual environment:
+
+# 
+
+# &#x20;  ```cmd
+
+# &#x20;  .venv\\Scripts\\activate
+
+# &#x20;  ```
+
+# 
+
+# 6\. Instal kebutuhan aplikasi:
+
+# 
+
+# &#x20;  ```bash
+
+# &#x20;  pip install -r requirements.txt
+
+# &#x20;  ```
+
+# 
+
+# 7\. Jalankan aplikasi:
+
+# 
+
+# &#x20;  ```bash
+
+# &#x20;  python app.py
+
+# &#x20;  ```
+
+# 
+
+# 8\. Buka browser dan akses:
+
+# 
+
+# &#x20;  `http://127.0.0.1:5000`
+
+# 
+
+# Untuk menghentikan aplikasi, tekan `Ctrl + C` pada terminal.
+
+# 
+
+# \## Anggota Kelompok
+
+# 
+
+# | Nama | NIM | Kelas |
+
+# |---|---|---|
+
+# | Avan Abdillah | 25091397049 | 2025B |
+
+# | A’isyah Tri Harfani | 25091397047 | 2025B |
+
+# | Farid Ahmad S | 25091397050 | 2025B |
+
+# 
+
+# \## Informasi Proyek
+
+# 
+
+# Project ini dikembangkan sebagai pemenuhan tugas Ujian Akhir Semester (UAS) mata kuliah \*\*Pemrograman Berorientasi Objek (PBO)\*\*, Program Studi D4 Manajemen Informatika.
+
+# 
+
+
+

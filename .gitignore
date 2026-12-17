@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+findit.db-shm
+findit.db-wal
+uploads/*
+!uploads/README.txt
+!uploads/*.jpg
+!uploads/*.jpeg
+!uploads/*.png
+!uploads/*.webp
+.env

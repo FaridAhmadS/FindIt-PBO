@@ -1,0 +1,7 @@
+-- FindIt schema (SQLite). app.py creates these tables automatically.
+CREATE TABLE users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'student', created_at TEXT NOT NULL);
+CREATE TABLE reports(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), type TEXT NOT NULL, title TEXT NOT NULL, category TEXT NOT NULL, color TEXT, location TEXT NOT NULL, incident_date TEXT NOT NULL, description TEXT, image TEXT, image_hash TEXT, status TEXT NOT NULL DEFAULT 'active', created_at TEXT NOT NULL);
+CREATE TABLE claims(id INTEGER PRIMARY KEY, report_id INTEGER NOT NULL REFERENCES reports(id), user_id INTEGER NOT NULL REFERENCES users(id), contact TEXT NOT NULL, proof TEXT NOT NULL, evidence_images TEXT NOT NULL DEFAULT '[]', status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL);
+CREATE TABLE conversations(id INTEGER PRIMARY KEY, report_id INTEGER NOT NULL REFERENCES reports(id), claimant_id INTEGER NOT NULL REFERENCES users(id), created_at TEXT NOT NULL, UNIQUE(report_id, claimant_id));
+CREATE TABLE messages(id INTEGER PRIMARY KEY, report_id INTEGER NOT NULL REFERENCES reports(id), sender_id INTEGER NOT NULL REFERENCES users(id), receiver_id INTEGER NOT NULL REFERENCES users(id), body TEXT NOT NULL, created_at TEXT NOT NULL, conversation_id INTEGER);
+CREATE TABLE notifications(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), body TEXT NOT NULL, link TEXT, is_read INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
